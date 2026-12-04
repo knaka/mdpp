@@ -9,19 +9,15 @@
         ".lib/cui.sh",
         ".lib/worker.sh",
         ".lib/build.sh",
-        ".mise/tasks/tasks/expand.sh",
-        ".config/mise/conf.d/mdpp.toml",
         ".claude/skills/mise",
-        ".claude/skills/shell-script-grammar",
-        "mise",
-        "mise.cmd",
+        ".claude/skills/shell-script-conventions",
         "task",
         "task.cmd"
       ],
       "dest": ".",
       "branch": "main",
-      "commit": "d181dd56609896312ff9d97b4bcb10c4444e1101",
-      "fetched_at": "2026-08-07T10:45:38+0900"
+      "commit": "479d12e31dee04b2353e742ec93b5297a9db689c",
+      "fetched_at": "2026-12-04T12:40:29+09:00"
     }
   ]
 }

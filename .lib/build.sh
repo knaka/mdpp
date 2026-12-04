@@ -101,7 +101,7 @@ on_exit_0e51f30() {
     wait "$pid_4ec98eb" >/dev/null 2>&1 || :
     pid_4ec98eb=
   fi
-  exec 8<&- || :
+  eval "exec $FD_WATCH_EVENTS<&-" || :
   test -n "$fifo_path_4ec98eb" && rm -f "$fifo_path_4ec98eb"
   fifo_path_4ec98eb=
 }
@@ -138,11 +138,11 @@ wait_for_change() {
       --only-emit-events --emit-events-to=stdio \
       "$@" >"$fifo_path_4ec98eb" 2>/dev/null &
     pid_4ec98eb=$!
-    exec 8<"$fifo_path_4ec98eb"
+    eval "exec $FD_WATCH_EVENTS<\"\$fifo_path_4ec98eb\""
   fi
   local line
   local line_prev="|"
-  while IFS= read -r line <&8
+  while IFS= read -r line <&"$FD_WATCH_EVENTS"
   do
     test -z "$line" && return 0
     line="${line#*:}"
@@ -155,26 +155,32 @@ wait_for_change() {
   return 1
 }
 
-# Run a handler against a target only when its sources have changed, or keep
-# doing so forever as they change. Usage:
-#   depbuild [--force] [--handler=cmd] target sources... [-- handler args...]
-# The handler can be given either via --handler=cmd or as trailing arguments
-# after a `--` delimiter; at least one of the two is required. Without
+# Incrementally build a target by running a handler only when its sources have
+# changed, or keep doing so forever as they change. Usage:
+#
+#   incbuild [--force] [--handler=handler_cmd] target sources... [-- handler_cmd args...]
+#
+# The handler can be given either via --handler=handler_cmd or as trailing
+# arguments after a `--` delimiter; at least one of the two is required. Without
 # --watch, the handler runs once, and only if --force was given or `updated`
-# reports the sources are newer than target (see `updated` above). With
-# --watch, the handler instead runs every time `wait_for_change` (see above)
-# reports a batch of changes to the sources, with the paths of the changed
-# files appended to the handler's arguments; the first call runs immediately
-# with no changed-file arguments, so the handler always fires at least once.
-depbuild() {
+# reports the sources are newer than target (see `updated` above). With --watch,
+# the handler instead runs every time `wait_for_change` (see above) reports a
+# batch of changes to the sources, with the paths of the changed files appended
+# to the handler's arguments; the first call runs immediately with no
+# changed-file arguments, so the handler always fires at least once. Sources
+# may be given as wildcard (glob) patterns instead of literal paths; this
+# matters most with --watch, since the pattern is handed to `wait_for_change`
+# as-is and keeps matching files created after the call, whereas expanding it
+# up front would only capture what already existed.
+incbuild() {
   local force=false
   local watch=false
   local handler=
-  OPTIND=1; while getopts _-: OPT
+  OPTIND=1; while getopts _-:B OPT
   do
     test "$OPT" = - && OPT="${OPTARG%%=*}" && OPTARG="${OPTARG#"$OPT"=}"
     case "$OPT" in
-      (force) force=true;;
+      (force|B|always-make) force=true;;
       (handler) handler="$OPTARG";;
       (watch) watch=true;;
       (?) return 1;;
@@ -239,7 +245,10 @@ depbuild() {
     echo "Must be unreachable (a7a6f8e)." >&2
     return 1
   else
+    local disable_noglob=false
+    case $- in (*f*) ;; (*) set -o noglob; disable_noglob=true;; esac
     IFS="$CH_US"; set -- $usv_sources; unset IFS
+    "$disable_noglob" && set +o noglob
     # IFS=; set -- $@; unset IFS # Normal glob
     IFS="$CH_LF"; set -- $(extglob "$@"); unset IFS
     if "$force" || updated "$@" --after "$target"
@@ -250,8 +259,8 @@ depbuild() {
   fi
 }
 
-# Run depbuild functions sequentially or in background.
-depbuilds() {
+# Run incbuild functions sequentially or in background.
+incbuilds() {
   local watch=false
   local force=false
   OPTIND=1; while getopts _-: OPT
@@ -272,13 +281,13 @@ depbuilds() {
     trap_terminating_signals
     init_worker_queue
   fi
-  for depbuild in "$@"
+  for incbuild in "$@"
   do
     if "$watch"
     then
-      set -- run_worker "$depbuild" --watch
+      set -- run_worker "$incbuild" --watch
     else
-      set -- "$depbuild"
+      set -- "$incbuild"
     fi
     "$force" && set -- "$@" --force
     "$@"
@@ -286,4 +295,5 @@ depbuilds() {
   done
   # shellcheck disable=SC2086
   "$watch" && wait_worker $wids
+  :
 }

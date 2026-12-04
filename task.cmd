@@ -1,7 +1,7 @@
 @REM BusyBox for Windows https://frippery.org/busybox/index.html
 @REM Release Notes https://frippery.org/busybox/release-notes/index.html
 @REM Index of /files/busybox https://frippery.org/files/busybox/?C=M;O=D
-@set ver=FRP-6075-g169694ebd
+@set ver=FRP-6354-g5f09fb446
 
 @echo off
 setlocal enabledelayedexpansion

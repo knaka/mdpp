@@ -9,7 +9,9 @@ resolve_file() {
   for cand in \
     "$APPDIR"/"$file" \
     "$APPDIR"/mise/"$file" \
+    "$APPDIR"/mise/conf.d/"$file" \
     "$APPDIR"/.mise/"$file" \
+    "$APPDIR"/.mise/conf.d/"$file" \
     "$APPDIR"/.config/"$file" \
     "$APPDIR"/.config/mise/"$file" \
     "$APPDIR"/.config/mise/conf.d/"$file"
@@ -53,7 +55,7 @@ task() {
   if test $# = 0 || "$show_help"
   then
     help
-    "$APPDIR"/mise tasks
+    "$APPDIR"/mise tasks --all
     "$show_help" && return 0
     return 1
   fi

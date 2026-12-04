@@ -1,34 +1,3 @@
-<!-- +INCLUDE: DEVELOPMENT.md -->
-<!-- +INCLUDE: ./.claude/skills/mise/SKILL.md -->
-# “Mise” — tool version and task manager
-
-mise manages project-local tool versions and runs tasks. Tool versions are listed in `.mise/config*.toml` and `.config/mise/conf.d/*.toml`.
-
-mise can be invoked without a global installation using the bootstrap scripts: `./mise` on Linux and macOS, or `.\mise.cmd` on Windows.
-
-````bash
-# install all tools
-./mise install
-
-# execute a project-locally-installed command
-./mise exec -- jq --help
-
-# list available tasks
-./mise tasks
-
-# run task `foo`
-./mise run foo
-
-# show a task `foo`'s full description and the path of the file that defines it
-./mise tasks foo
-````
-<!-- +END -->
-
-# Testing
-
-- Task `test` runs all tests.
-<!-- +END -->
-
 # Guide for Claude
 
 ## Documentation, Comments or strings in program code
