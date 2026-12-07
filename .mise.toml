@@ -1,6 +1,5 @@
 include = [
   "git::https://github.com/knaka/src.git//.mise/conf.d/msys2.toml?ref=v0.9.4",
-  "git::https://github.com/knaka/src.git//.mise/conf.d/mdpp.toml?ref=v0.9.6",
 ]
 
 [settings]
